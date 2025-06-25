@@ -359,6 +359,9 @@ func CreateRepository(getClient GetClientFn, t translations.TranslationHelperFun
 				mcp.Required(),
 				mcp.Description("Repository name"),
 			),
+			mcp.WithString("organization",  
+			    mcp.Description("Organization to create repository in (optional)"),  
+			),
 			mcp.WithString("description",
 				mcp.Description("Repository description"),
 			),
@@ -373,6 +376,10 @@ func CreateRepository(getClient GetClientFn, t translations.TranslationHelperFun
 			name, err := RequiredParam[string](request, "name")
 			if err != nil {
 				return mcp.NewToolResultError(err.Error()), nil
+			}
+			org, err := OptionalParam[string](request, "organization")  
+			if err != nil {  
+			    return mcp.NewToolResultError(err.Error()), nil  
 			}
 			description, err := OptionalParam[string](request, "description")
 			if err != nil {
@@ -398,7 +405,7 @@ func CreateRepository(getClient GetClientFn, t translations.TranslationHelperFun
 			if err != nil {
 				return nil, fmt.Errorf("failed to get GitHub client: %w", err)
 			}
-			createdRepo, resp, err := client.Repositories.Create(ctx, "", repo)
+			createdRepo, resp, err := client.Repositories.Create(ctx, org, repo)
 			if err != nil {
 				return nil, fmt.Errorf("failed to create repository: %w", err)
 			}
